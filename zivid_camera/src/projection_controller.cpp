@@ -28,6 +28,7 @@
 
 #include <Zivid/Projection/Projection.h>
 
+#include <cmath>
 #include <tf2/convert.hpp>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
 #include <zivid_camera/capture_settings_controller.hpp>
@@ -100,6 +101,10 @@ ProjectionController::ProjectionController(
   capture_2d_service_ = node_.create_service<std_srvs::srv::Trigger>(
     "projection/capture_2d",
     std::bind(&ProjectionController::capture2DServiceHandler, this, _1, _2, _3));
+  pixels_from_3d_service_ =
+    node_.create_service<zivid_interfaces::srv::PixelsFrom3DPoints>(
+      "projection/pixels_from_3d_points",
+      std::bind(&ProjectionController::pixelsFrom3DPointsServiceHandler, this, _1, _2, _3));
 }
 
 ProjectionController::~ProjectionController() = default;
@@ -204,6 +209,37 @@ void ProjectionController::statusServiceHandler(
       RCLCPP_INFO_STREAM(node_.get_logger(), "Query done");
     },
     response, node_.get_logger(), "ProjectionStatus");
+}
+
+void ProjectionController::pixelsFrom3DPointsServiceHandler(
+  const std::shared_ptr<rmw_request_id_t> /*request_header*/,
+  const std::shared_ptr<zivid_interfaces::srv::PixelsFrom3DPoints::Request> request,
+  std::shared_ptr<zivid_interfaces::srv::PixelsFrom3DPoints::Response> response)
+{
+  RCLCPP_INFO_STREAM(node_.get_logger(), __func__);
+
+  runFunctionAndCatchExceptionsForTriggerResponse(
+    [&]() {
+      // Convert from ROS meters to Zivid SDK millimeters.
+      std::vector<Zivid::PointXYZ> pts;
+      pts.reserve(request->points.size());
+      for (const auto & p : request->points) {
+        pts.push_back(Zivid::PointXYZ{
+          static_cast<float>(p.x * 1000.0),
+          static_cast<float>(p.y * 1000.0),
+          static_cast<float>(p.z * 1000.0)});
+      }
+
+      const auto pixels = Zivid::Projection::pixelsFrom3DPoints(camera_, pts);
+      response->u.reserve(pixels.size());
+      response->v.reserve(pixels.size());
+      for (const auto & px : pixels) {
+        // SDK returns NaN for points behind the camera or outside the projector FOV.
+        response->u.push_back(static_cast<double>(px.x));
+        response->v.push_back(static_cast<double>(px.y));
+      }
+    },
+    response, node_.get_logger(), "PixelsFrom3DPoints");
 }
 
 }  // namespace zivid_camera

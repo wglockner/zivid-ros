@@ -1,0 +1,10 @@
+# Points in the Zivid camera reference frame (meters).
+# The service converts to mm internally before calling the SDK.
+geometry_msgs/Point[] points
+---
+# One (u,v) per input point in projector pixel coordinates.
+# NaN if the point falls outside the projector FOV or behind the camera.
+float64[] u
+float64[] v
+bool success
+string message
