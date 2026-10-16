@@ -60,7 +60,7 @@
             <visual>
                 <origin xyz="0 0 0" rpy="0 0 ${0.5*pi}"/>
                 <geometry>
-                    <mesh filename="file://$(find zivid_description)/meshes/visual/zivid_2_plus.stl"/>
+                    <mesh filename="package://zivid_description/meshes/visual/zivid_2_plus.stl"/>
                 </geometry>
                 <material name="zivid_gray"/>
             </visual>
@@ -69,7 +69,7 @@
             <collision>
                 <origin xyz="0 0 0" rpy="0 0 ${0.5*pi}"/>
                 <geometry>
-                    <mesh filename="file://$(find zivid_description)/meshes/collision/zivid_2_plus_convex_hull.stl"/>
+                    <mesh filename="package://zivid_description/meshes/collision/zivid_2_plus_convex_hull.stl"/>
                 </geometry>
             </collision>
         </link>
@@ -93,7 +93,7 @@
                 <visual>
                     <origin xyz="0 0 0" rpy="0 0 ${0.5*pi}"/>
                     <geometry>
-                        <mesh filename="file://$(find zivid_description)/meshes/field_of_view/${fov_filename}.stl"/>
+                        <mesh filename="package://zivid_description/meshes/field_of_view/${fov_filename}.stl"/>
                     </geometry>
                     <material name="zivid_fov"/>
                 </visual>
